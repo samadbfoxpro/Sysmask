@@ -1,0 +1,797 @@
+<Window x:Class="VideoLockerApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:VideoLockerApp"
+        mc:Ignorable="d"
+        Title="SysMask - Zero-Trace File Disguiser" 
+        Height="660" Width="860"
+        MinHeight="600" MinWidth="740"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        FontFamily="Segoe UI"
+        Icon="icon.ico"
+        AllowDrop="True"
+        Drop="Window_Drop"
+        DragOver="Window_DragOver"
+        Loaded="Window_Loaded">
+
+    <Window.Resources>
+        <!-- Color Palette (VS Code / Figma / Apple Dark Aesthetics) -->
+        <SolidColorBrush x:Key="WindowBgBrush" Color="#0D0D11" />
+        <SolidColorBrush x:Key="PanelBgBrush" Color="#16161D" />
+        <SolidColorBrush x:Key="PanelHeaderBgBrush" Color="#1C1C24" />
+        <SolidColorBrush x:Key="CardBgBrush" Color="#121218" />
+        <SolidColorBrush x:Key="BorderBrushColor" Color="#262633" />
+        <SolidColorBrush x:Key="SubtleBorderBrush" Color="#333344" />
+        <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F4F4F8" />
+        <SolidColorBrush x:Key="TextSecondaryBrush" Color="#9E9EAF" />
+        <SolidColorBrush x:Key="TextMutedBrush" Color="#66667A" />
+
+        <!-- Accents -->
+        <SolidColorBrush x:Key="AccentIndigoBrush" Color="#6366F1" />
+        <SolidColorBrush x:Key="AccentIndigoHoverBrush" Color="#4F46E5" />
+        <SolidColorBrush x:Key="AccentIndigoPressedBrush" Color="#4338CA" />
+        <SolidColorBrush x:Key="AccentEmeraldBrush" Color="#10B981" />
+        <SolidColorBrush x:Key="AccentEmeraldHoverBrush" Color="#059669" />
+        <SolidColorBrush x:Key="AccentEmeraldPressedBrush" Color="#047857" />
+        <SolidColorBrush x:Key="WarningBrush" Color="#F59E0B" />
+        <SolidColorBrush x:Key="DangerBrush" Color="#EF4444" />
+
+        <!-- Modern PasswordBox Style -->
+        <Style x:Key="ModernPasswordBoxStyle" TargetType="PasswordBox">
+            <Setter Property="Background" Value="#121218" />
+            <Setter Property="Foreground" Value="#F4F4F8" />
+            <Setter Property="BorderBrush" Value="{StaticResource SubtleBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CaretBrush" Value="#FFFFFF" />
+            <Setter Property="Padding" Value="14,10" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="PasswordChar" Value="●" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="PasswordBox">
+                        <Border x:Name="border" 
+                                Background="{TemplateBinding Background}" 
+                                BorderBrush="{TemplateBinding BorderBrush}" 
+                                BorderThickness="{TemplateBinding BorderThickness}" 
+                                CornerRadius="8">
+                            <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Margin="0" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush" Value="#6366F1" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush" Value="#818CF8" />
+                                <Setter TargetName="border" Property="Background" Value="#181822" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- TitleBar Button Style -->
+        <Style x:Key="TitleBarButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#9E9EAF" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Width" Value="36" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="btnBorder" Background="{TemplateBinding Background}" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="btnBorder" Property="Background" Value="#2D2D3B" />
+                                <Setter Property="Foreground" Value="#FFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="btnBorder" Property="Background" Value="#3E3E52" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CloseButtonStyle" TargetType="Button" BasedOn="{StaticResource TitleBarButtonStyle}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="btnBorder" Background="{TemplateBinding Background}" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="btnBorder" Property="Background" Value="#EF4444" />
+                                <Setter Property="Foreground" Value="#FFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="btnBorder" Property="Background" Value="#DC2626" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Primary Action Button Style -->
+        <Style x:Key="PrimaryActionButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource AccentIndigoBrush}" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="13.5" />
+            <Setter Property="Padding" Value="16,10" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="btnBorder" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="btnBorder" Property="Background" Value="{StaticResource AccentIndigoHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="btnBorder" Property="Background" Value="{StaticResource AccentIndigoPressedBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="btnBorder" Property="Background" Value="#252533" />
+                                <Setter Property="Foreground" Value="#555566" />
+                                <Setter Property="Cursor" Value="Arrow" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Secondary Action Button Style (Unlock / Restore) -->
+        <Style x:Key="SecondaryActionButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#1A2926" />
+            <Setter Property="Foreground" Value="#34D399" />
+            <Setter Property="BorderBrush" Value="#059669" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="13.5" />
+            <Setter Property="Padding" Value="16,10" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="btnBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="btnBorder" Property="Background" Value="#064E3B" />
+                                <Setter TargetName="btnBorder" Property="BorderBrush" Value="#10B981" />
+                                <Setter Property="Foreground" Value="#6EE7B7" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="btnBorder" Property="Background" Value="#047857" />
+                                <Setter Property="Foreground" Value="#FFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="btnBorder" Property="Background" Value="#1C1C26" />
+                                <Setter TargetName="btnBorder" Property="BorderBrush" Value="Transparent" />
+                                <Setter Property="Foreground" Value="#555566" />
+                                <Setter Property="Cursor" Value="Arrow" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Browse Button Style -->
+        <Style x:Key="BrowseButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#22222E" />
+            <Setter Property="Foreground" Value="#E5E7EB" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="{StaticResource SubtleBorderBrush}" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Padding" Value="14,8" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="btnBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="btnBorder" Property="Background" Value="#323244" />
+                                <Setter TargetName="btnBorder" Property="BorderBrush" Value="#6366F1" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="btnBorder" Property="Background" Value="#1E1E2A" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Segmented Auth Mode RadioButton Style -->
+        <Style x:Key="SegmentedRadioButtonStyle" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="btnBorder" Background="#20202C" BorderBrush="{StaticResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,8">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="btnBorder" Property="Background" Value="{StaticResource AccentIndigoBrush}" />
+                                <Setter TargetName="btnBorder" Property="BorderBrush" Value="{StaticResource AccentIndigoBrush}" />
+                                <Setter Property="Foreground" Value="#FFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="btnBorder" Property="BorderBrush" Value="#6366F1" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Modern CheckBox Style -->
+        <Style x:Key="ModernCheckBoxStyle" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border x:Name="checkBorder" Width="18" Height="18" CornerRadius="4" Background="#20202C" BorderBrush="{StaticResource SubtleBorderBrush}" BorderThickness="1" Margin="0,0,8,0">
+                                <Path x:Name="checkMark" Data="M3,9 L7,13 L14,4" Stroke="Transparent" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" HorizontalAlignment="Center" Width="12" Height="12" Stretch="Uniform" />
+                            </Border>
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="checkBorder" Property="Background" Value="{StaticResource AccentIndigoBrush}" />
+                                <Setter TargetName="checkBorder" Property="BorderBrush" Value="{StaticResource AccentIndigoBrush}" />
+                                <Setter Property="Foreground" Value="#FFFFFF" />
+                                <Setter TargetName="checkMark" Property="Stroke" Value="#FFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="#FFFFFF" />
+                                <Setter TargetName="checkBorder" Property="BorderBrush" Value="{StaticResource AccentIndigoBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Modern Progress Bar Style -->
+        <Style x:Key="ModernProgressBarStyle" TargetType="ProgressBar">
+            <Setter Property="Height" Value="4" />
+            <Setter Property="Background" Value="#20202C" />
+            <Setter Property="Foreground" Value="{StaticResource AccentIndigoBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Grid x:Name="TemplateRoot" ClipToBounds="True">
+                            <Border Background="{TemplateBinding Background}" CornerRadius="2" />
+                            <Rectangle x:Name="PART_Track" />
+                            <Grid x:Name="PART_Indicator" ClipToBounds="True" HorizontalAlignment="Left">
+                                <Rectangle x:Name="Indicator" Fill="{TemplateBinding Foreground}" RadiusX="2" RadiusY="2" />
+                            </Grid>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Pulsing Glow Storyboard for Lock Screen Icon -->
+        <Storyboard x:Key="PulsingShieldStoryboard" RepeatBehavior="Forever" AutoReverse="True">
+            <DoubleAnimation Storyboard.TargetName="ShieldGlow" Storyboard.TargetProperty="Opacity" From="0.35" To="0.85" Duration="0:0:2">
+                <DoubleAnimation.EasingFunction>
+                    <SineEase EasingMode="EaseInOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="ShieldGlowScale" Storyboard.TargetProperty="ScaleX" From="1.0" To="1.15" Duration="0:0:2" />
+            <DoubleAnimation Storyboard.TargetName="ShieldGlowScale" Storyboard.TargetProperty="ScaleY" From="1.0" To="1.15" Duration="0:0:2" />
+        </Storyboard>
+    </Window.Resources>
+
+    <!-- Outer Window Border with DropShadow & Rounded Corners -->
+    <Border Background="{StaticResource WindowBgBrush}" 
+            BorderBrush="{StaticResource BorderBrushColor}" 
+            BorderThickness="1" 
+            CornerRadius="14">
+        <Border.Effect>
+            <DropShadowEffect Color="#000000" BlurRadius="28" ShadowDepth="8" Opacity="0.75" />
+        </Border.Effect>
+
+        <Grid Margin="0">
+            <Grid.RowDefinitions>
+                <!-- TitleBar -->
+                <RowDefinition Height="42" />
+                <!-- Main Content & In-App Panels Area -->
+                <RowDefinition Height="*" />
+                <!-- Footer Status Bar -->
+                <RowDefinition Height="36" />
+            </Grid.RowDefinitions>
+
+            <!-- =============================================================== -->
+            <!-- 1. CUSTOM TOP TITLE BAR                                         -->
+            <!-- =============================================================== -->
+            <Border Grid.Row="0" Background="{StaticResource PanelHeaderBgBrush}" 
+                    CornerRadius="14,14,0,0" 
+                    BorderBrush="{StaticResource BorderBrushColor}" 
+                    BorderThickness="0,0,0,1"
+                    MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <Grid Margin="14,0,10,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Title Bar App Icon & Name -->
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="24" Height="24" Background="#261E48" CornerRadius="6" Margin="0,0,10,0" BorderBrush="#4F46E5" BorderThickness="1">
+                            <Image Source="icon.ico" Width="16" Height="16" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                        </Border>
+                        
+                        <TextBlock Text="SysMask" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                        <Border Background="#252535" CornerRadius="4" Padding="6,2" Margin="8,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="Zero-Trace File Disguiser" FontSize="10.5" FontWeight="Medium" Foreground="{StaticResource TextSecondaryBrush}" />
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Title Bar Window Controls (Settings / Lock App / Minimize / Close) -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <!-- In-App Settings Button (Toggle Drawer) -->
+                        <Button x:Name="BtnSettings" Style="{StaticResource TitleBarButtonStyle}" Click="ToggleSettingsDrawer_Click" ToolTip="In-App Settings &amp; Security" Visibility="Collapsed" Margin="0,0,4,0">
+                            <Path Data="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.97 19.05,5.05L16.56,6.05C16.04,5.65 15.48,5.32 14.87,5.07L14.49,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.51,2.42L9.13,5.07C8.52,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.95C7.96,18.34 8.52,18.68 9.13,18.93L9.51,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.49,21.58L14.87,18.93C15.48,18.68 16.04,18.34 16.56,17.95L19.05,18.95C19.27,19.04 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z" 
+                                  Fill="#9E9EAF" Width="13" Height="13" Stretch="Uniform" />
+                        </Button>
+                        <!-- Quick Lock Button -->
+                        <Button x:Name="BtnQuickLock" Style="{StaticResource TitleBarButtonStyle}" Click="QuickLock_Click" ToolTip="Lock Application" Visibility="Collapsed" Margin="0,0,4,0">
+                            <Path Data="M12,17C10.89,17 10,16.1 10,15C10,13.89 10.89,13 12,13C13.11,13 14,13.89 14,15C14,16.1 13.11,17 12,17M18,8H17V6C17,3.24 14.76,1 12,1C9.24,1 7,3.24 7,6V8H6C4.89,8 4,8.89 4,10V20C4,21.11 4.89,22 6,22H18C19.11,22 20,21.11 20,20V10C20,8.89 19.11,8 18,8M8.9,6C8.9,4.29 10.29,2.9 12,2.9C13.71,2.9 15.1,4.29 15.1,6V8H8.9V6Z" 
+                                  Fill="#9E9EAF" Width="12" Height="12" Stretch="Uniform" />
+                        </Button>
+                        <Button Style="{StaticResource TitleBarButtonStyle}" Click="MinimizeButton_Click" ToolTip="Minimize">
+                            <Path Data="M0,0 L10,0" Stroke="#9E9EAF" StrokeThickness="1.5" Width="10" Height="2" />
+                        </Button>
+                        <Button Style="{StaticResource CloseButtonStyle}" Click="CloseButton_Click" Margin="4,0,0,0" ToolTip="Close">
+                            <Path Data="M0,0 L10,10 M10,0 L0,10" Stroke="#9E9EAF" StrokeThickness="1.5" Width="10" Height="10" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- =============================================================== -->
+            <!-- 2. MAIN BODY CONTENT (FOLDER LOCKER WORKSPACE)                  -->
+            <!-- =============================================================== -->
+            <Grid Grid.Row="1" Margin="22,18,22,12">
+                <Grid.RowDefinitions>
+                    <!-- Folder Selection Card -->
+                    <RowDefinition Height="Auto" />
+                    <!-- Action Buttons and Options -->
+                    <RowDefinition Height="Auto" />
+                    <!-- Activity Log Card -->
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- SECTION A: FOLDER SELECTION PANEL -->
+                <Border Grid.Row="0" Background="{StaticResource PanelBgBrush}" BorderBrush="{StaticResource BorderBrushColor}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Top Title and Hint -->
+                        <Grid Grid.Row="0" Margin="0,0,0,10">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Path Data="M20,18H4V8H20M20,6H12L10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6Z" 
+                                      Fill="{StaticResource AccentIndigoBrush}" Width="15" Height="15" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                <TextBlock Text="Target Directory" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock HorizontalAlignment="Right" Text="Drag &amp; drop a folder anywhere" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
+                        </Grid>
+
+                        <!-- Path Bar + Browse Button -->
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,10,0">
+                                <TextBlock x:Name="TxtFolderPath" 
+                                           Text="No folder selected. Click 'Browse' or drag a folder here..." 
+                                           Foreground="{StaticResource TextSecondaryBrush}" 
+                                           FontSize="12.5" 
+                                           TextTrimming="CharacterEllipsis" 
+                                           VerticalAlignment="Center" />
+                            </Border>
+
+                            <Button Grid.Column="1" Style="{StaticResource BrowseButtonStyle}" Click="BrowseFolderButton_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="M19,20H4C2.89,20 2,19.1 2,18V6C2,4.89 2.89,4 4,4H10L12,6H19A2,2 0 0,1 21,8H21L4,8V18L6.14,10H23.21L20.93,18.5C20.7,19.37 19.92,20 19,20Z" 
+                                          Fill="#E5E7EB" Width="14" Height="14" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Browse Folder" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- SECTION B: ACTIONS PANEL & OPTIONS -->
+                <Grid Grid.Row="1" Margin="0,0,0,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Obfuscate & Hide Button -->
+                    <Button x:Name="BtnLock" Grid.Column="0" Style="{StaticResource PrimaryActionButtonStyle}" Margin="0,0,8,0" Click="LockFolderButton_Click" Height="48">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="M18,8H17V6C17,3.24 14.76,1 12,1C9.24,1 7,3.24 7,6V8H6C4.9,8 4,8.9 4,10V20C4,21.1 4.9,22 6,22H18C19.1,22 20,21.1 20,20V10C20,8.9 19.1,8 18,8ZM9,6C9,4.34 10.34,3 12,3C13.66,3 15,4.34 15,6V8H9V6ZM18,20H6V10H18V20ZM12,17C13.1,17 14,16.1 14,15C14,13.9 13.1,13 12,13C10.9,13 10,13.9 10,15C10,16.1 10.9,17 12,17Z" 
+                                  Fill="#FFFFFF" Width="17" Height="17" Stretch="Uniform" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Left">
+                                <TextBlock Text="Obfuscate &amp; Hide" FontWeight="SemiBold" FontSize="13.5" />
+                                <TextBlock Text="Scramble names &amp; disguise extension" FontSize="10.5" Foreground="#E0E7FF" Opacity="0.85" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Restore & Unlock Button -->
+                    <Button x:Name="BtnUnlock" Grid.Column="1" Style="{StaticResource SecondaryActionButtonStyle}" Margin="8,0,0,0" Click="UnlockFolderButton_Click" Height="48">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="M18,8H17V6C17,3.24 14.76,1 12,1C9.24,1 7,3.24 7,6H9C9,4.34 10.34,3 12,3C13.66,3 15,4.34 15,6V8H6C4.9,8 4,8.9 4,10V20C4,21.1 4.9,22 6,22H18C19.1,22 20,21.1 20,20V10C20,8.9 19.1,8 18,8ZM18,20H6V10H18V20ZM12,17C13.1,17 14,16.1 14,15C14,13.9 13.1,13 12,13C10.9,13 10,13.9 10,15C10,16.1 10.9,17 12,17Z" 
+                                  Fill="#34D399" Width="17" Height="17" Stretch="Uniform" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Left">
+                                <TextBlock Text="Restore &amp; Unlock" FontWeight="SemiBold" FontSize="13.5" />
+                                <TextBlock Text="Decode and restore original video files" FontSize="10.5" Foreground="#A7F3D0" Opacity="0.85" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+
+                <!-- SECTION C: ACTIVITY & EXECUTION LOG -->
+                <Border Grid.Row="2" Background="{StaticResource PanelBgBrush}" BorderBrush="{StaticResource BorderBrushColor}" BorderThickness="1" CornerRadius="10" Padding="14">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Activity Header & Options -->
+                        <Grid Grid.Row="0" Margin="0,0,0,10">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Activity Stream" FontWeight="SemiBold" FontSize="12.5" Foreground="{StaticResource TextPrimaryBrush}" />
+                                <TextBlock x:Name="TxtLogCounter" Text="(0 operations)" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" Margin="6,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <CheckBox x:Name="ChkRecursive" Content="Include Subdirectories" Style="{StaticResource ModernCheckBoxStyle}" IsChecked="True" Margin="0,0,14,0" />
+                                <Button Content="Clear Log" Style="{StaticResource BrowseButtonStyle}" Padding="8,3" FontSize="11" Click="ClearLogButton_Click" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Log Console List -->
+                        <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="6">
+                            <ScrollViewer x:Name="LogScrollViewer" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="10">
+                                <TextBox x:Name="TxtLogConsole" 
+                                         Background="Transparent" 
+                                         Foreground="#D1D5DB" 
+                                         BorderThickness="0" 
+                                         IsReadOnly="True" 
+                                         FontFamily="Consolas, Segoe UI" 
+                                         FontSize="12" 
+                                         TextWrapping="Wrap" 
+                                         AcceptsReturn="True" 
+                                         IsUndoEnabled="False"
+                                         Text="[System] SysMask Ready. Select a directory and click Obfuscate or Restore to begin.&#x0a;[Security] Reversible zero-trace Base64 filename transformation active." />
+                            </ScrollViewer>
+                        </Border>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- =============================================================== -->
+            <!-- 3. FOOTER STATUS BAR                                            -->
+            <!-- =============================================================== -->
+            <Border Grid.Row="2" Background="{StaticResource PanelHeaderBgBrush}" 
+                    CornerRadius="0,0,14,14" 
+                    BorderBrush="{StaticResource BorderBrushColor}" 
+                    BorderThickness="0,1,0,0" 
+                    Padding="16,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Status Text + Indicator Dot -->
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="{StaticResource AccentEmeraldBrush}" Margin="0,0,8,0" />
+                        <TextBlock x:Name="TxtStatus" Text="Ready" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+
+                    <!-- Developer Credit Badge -->
+                    <Border Grid.Column="1" Background="#181824" BorderBrush="#2A2A3C" BorderThickness="1" CornerRadius="10" Padding="10,3" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Path Data="M9.4,16.6L4.8,12L9.4,7.4L8,6L2,12L8,18L9.4,16.6M14.6,16.6L19.2,12L14.6,7.4L16,6L22,12L16,18L14.6,16.6Z" 
+                                  Fill="{StaticResource AccentIndigoBrush}" Width="11" Height="11" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Developed by " FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
+                            <TextBlock Text="Samad.R" FontSize="11" FontWeight="SemiBold" Foreground="#E0E7FF" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Action Progress Bar -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <ProgressBar x:Name="OperationProgressBar" 
+                                     Style="{StaticResource ModernProgressBarStyle}" 
+                                     Width="130" 
+                                     Visibility="Collapsed" 
+                                     IsIndeterminate="True" 
+                                     Margin="0,0,10,0" />
+                        <TextBlock x:Name="TxtProgressPercent" 
+                                   Text="" 
+                                   FontSize="11.5" 
+                                   Foreground="{StaticResource TextMutedBrush}" 
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- =============================================================== -->
+            <!-- 4. IN-APP SLIDING SETTINGS DRAWER (SEAMLESS INTEGRATED PANEL)    -->
+            <!-- =============================================================== -->
+            <Grid x:Name="SettingsOverlay" Grid.Row="1" Grid.RowSpan="2" Background="#88000000" Visibility="Collapsed">
+                <Grid.InputBindings>
+                    <MouseBinding Gesture="LeftClick" Command="{x:Null}" />
+                </Grid.InputBindings>
+
+                <!-- Drawer Card Sliding from Right -->
+                <Border x:Name="SettingsDrawerCard" HorizontalAlignment="Right" VerticalAlignment="Stretch" 
+                        Width="440" Background="#181822" 
+                        BorderBrush="{StaticResource BorderBrushColor}" BorderThickness="1,0,0,0" 
+                        Padding="24,20">
+                    <Border.RenderTransform>
+                        <TranslateTransform x:Name="SettingsDrawerTransform" X="450" />
+                    </Border.RenderTransform>
+                    <Border.Effect>
+                        <DropShadowEffect Color="#000000" BlurRadius="35" ShadowDepth="0" Opacity="0.85" />
+                    </Border.Effect>
+
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <!-- Header -->
+                            <RowDefinition Height="Auto" />
+                            <!-- Content -->
+                            <RowDefinition Height="*" />
+                            <!-- Footer -->
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Settings Header -->
+                        <Grid Grid.Row="0" Margin="0,0,0,16">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Width="30" Height="30" Background="#261E48" CornerRadius="8" BorderBrush="#4F46E5" BorderThickness="1" Margin="0,0,10,0">
+                                    <Path Data="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.97 19.05,5.05L16.56,6.05C16.04,5.65 15.48,5.32 14.87,5.07L14.49,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.51,2.42L9.13,5.07C8.52,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.95C7.96,18.34 8.52,18.68 9.13,18.93L9.51,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.49,21.58L14.87,18.93C15.48,18.68 16.04,18.34 16.56,17.95L19.05,18.95C19.27,19.04 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z" 
+                                          Fill="{StaticResource AccentIndigoBrush}" Width="15" Height="15" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="Settings &amp; Security" FontWeight="Bold" FontSize="15" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <Button Style="{StaticResource TitleBarButtonStyle}" HorizontalAlignment="Right" Click="CloseSettingsDrawer_Click">
+                                <Path Data="M0,0 L10,10 M10,0 L0,10" Stroke="#9E9EAF" StrokeThickness="1.5" Width="10" Height="10" />
+                            </Button>
+                        </Grid>
+
+                        <!-- Settings Content -->
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
+                            <StackPanel>
+                                <!-- DEFAULT AUTH METHOD -->
+                                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <TextBlock Text="Unlock Method" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4" />
+                                        <TextBlock Text="Select default authentication method." FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,10" />
+                                        
+                                        <StackPanel Orientation="Horizontal">
+                                            <RadioButton x:Name="RbAuthPassword" GroupName="AuthModeGroup" Style="{StaticResource SegmentedRadioButtonStyle}" Content="🔑 Password / PIN" IsChecked="True" Checked="AuthMode_Changed" Margin="0,0,8,0" />
+                                            <RadioButton x:Name="RbAuthPattern" GroupName="AuthModeGroup" Style="{StaticResource SegmentedRadioButtonStyle}" Content="☩ 3×3 Pattern (الگو)" Checked="AuthMode_Changed" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- CHANGE PASSWORD -->
+                                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <TextBlock Text="Change Password / PIN" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4" />
+                                        <TextBlock Text="Update your existing master key." FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,10" />
+
+                                        <TextBlock Text="Current Password" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                        <PasswordBox x:Name="TxtSettingsCurrentPassword" Style="{StaticResource ModernPasswordBoxStyle}" Height="36" Margin="0,0,0,8" />
+
+                                        <TextBlock Text="New Password" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                        <PasswordBox x:Name="TxtSettingsNewPassword" Style="{StaticResource ModernPasswordBoxStyle}" Height="36" Margin="0,0,0,8" />
+
+                                        <TextBlock x:Name="TxtSettingsPassFeedback" Text="" FontSize="11" Margin="0,0,0,8" Visibility="Collapsed" />
+
+                                        <Button Content="Update Password" Style="{StaticResource BrowseButtonStyle}" HorizontalAlignment="Right" Padding="12,5" Click="UpdatePassword_Click" />
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- CONFIGURE 3x3 PATTERN -->
+                                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <TextBlock Text="Set 3×3 Pattern Lock" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4" />
+                                        <TextBlock Text="Draw or connect at least 4 dots." FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,10" />
+
+                                        <Border Width="170" Height="170" Background="#121218" BorderBrush="{StaticResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="10" HorizontalAlignment="Center" Margin="0,0,0,10">
+                                            <Canvas x:Name="SetupPatternCanvas" Width="170" Height="170" Background="Transparent" 
+                                                    MouseDown="SetupPatternCanvas_MouseDown" 
+                                                    MouseMove="SetupPatternCanvas_MouseMove" 
+                                                    MouseUp="SetupPatternCanvas_MouseUp" 
+                                                    MouseLeave="SetupPatternCanvas_MouseLeave" />
+                                        </Border>
+
+                                        <TextBlock x:Name="TxtSettingsPatternStatus" Text="Drag dots above to record pattern." FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,0,0,10" />
+
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                            <Button Content="Reset Line" Style="{StaticResource BrowseButtonStyle}" Padding="10,4" Margin="0,0,8,0" Click="ResetSetupPattern_Click" />
+                                            <Button x:Name="BtnSavePattern" Content="Save Pattern" Style="{StaticResource PrimaryActionButtonStyle}" Padding="12,4" Click="SavePattern_Click" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- DISGUISE EXTENSION -->
+                                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14">
+                                    <StackPanel>
+                                        <TextBlock Text="Disguise Extension" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4" />
+                                        <TextBlock Text="Target extension applied to obfuscated files." FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,10" />
+
+                                        <StackPanel Orientation="Horizontal">
+                                            <RadioButton x:Name="RbExtSys" GroupName="ExtGroup" Style="{StaticResource SegmentedRadioButtonStyle}" Content=".sys" IsChecked="True" Margin="0,0,8,0" />
+                                            <RadioButton x:Name="RbExtDll" GroupName="ExtGroup" Style="{StaticResource SegmentedRadioButtonStyle}" Content=".dll" Margin="0,0,8,0" />
+                                            <RadioButton x:Name="RbExtDat" GroupName="ExtGroup" Style="{StaticResource SegmentedRadioButtonStyle}" Content=".dat" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <!-- Footer -->
+                        <Grid Grid.Row="2" Margin="0,12,0,0">
+                            <Button Content="Done &amp; Close" Style="{StaticResource PrimaryActionButtonStyle}" Height="36" HorizontalAlignment="Right" Padding="18,6" Click="CloseSettingsDrawer_Click" />
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- =============================================================== -->
+            <!-- 5. ULTRA-POLISHED ANIMATED LOCK SCREEN OVERLAY                  -->
+            <!-- =============================================================== -->
+            <Grid x:Name="AuthOverlay" Grid.Row="1" Grid.RowSpan="2" Background="#FC0D0D11" Visibility="Visible">
+                <!-- Outer Animated Glowing Aura Container -->
+                <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <!-- Subtle Glow Ambient Behind Card -->
+                    <Ellipse x:Name="ShieldGlow" Width="320" Height="320" Opacity="0.45" IsHitTestVisible="False">
+                        <Ellipse.RenderTransform>
+                            <ScaleTransform x:Name="ShieldGlowScale" CenterX="160" CenterY="160" />
+                        </Ellipse.RenderTransform>
+                        <Ellipse.Fill>
+                            <RadialGradientBrush Center="0.5,0.5" GradientOrigin="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+                                <GradientStop Color="#506366F1" Offset="0.0" />
+                                <GradientStop Color="#204F46E5" Offset="0.5" />
+                                <GradientStop Color="#00000000" Offset="1.0" />
+                            </RadialGradientBrush>
+                        </Ellipse.Fill>
+                    </Ellipse>
+
+                    <!-- Lock Screen Interactive Card with Shake Transform -->
+                    <Border x:Name="AuthCard" Width="420" Background="#161622" 
+                            BorderBrush="{StaticResource BorderBrushColor}" BorderThickness="1" 
+                            CornerRadius="16" Padding="32,26">
+                        <Border.RenderTransform>
+                            <TransformGroup>
+                                <TranslateTransform x:Name="AuthCardShakeTransform" X="0" Y="0" />
+                                <ScaleTransform x:Name="AuthCardScaleTransform" CenterX="210" CenterY="180" ScaleX="1.0" ScaleY="1.0" />
+                            </TransformGroup>
+                        </Border.RenderTransform>
+                        <Border.Effect>
+                            <DropShadowEffect Color="#000000" BlurRadius="36" ShadowDepth="12" Opacity="0.85" />
+                        </Border.Effect>
+
+                        <StackPanel>
+                            <!-- Animated Shield Icon with Pulse -->
+                            <Grid Width="58" Height="58" Margin="0,0,0,14" HorizontalAlignment="Center">
+                                <Border Width="58" Height="58" Background="#241E48" BorderBrush="#6366F1" BorderThickness="1.5" CornerRadius="29">
+                                    <Image Source="icon.ico" Width="30" Height="30" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                                </Border>
+                            </Grid>
+
+                            <!-- AUTH STATE 1: INITIAL SETUP -->
+                            <StackPanel x:Name="SetupPasswordPanel" Visibility="Collapsed">
+                                <TextBlock Text="Create Master Key" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,4" />
+                                <TextBlock Text="Set a secure master key to protect SysMask." FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,0,0,16" />
+
+                                <TextBlock Text="Master Password" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6" />
+                                <PasswordBox x:Name="TxtNewPassword" Style="{StaticResource ModernPasswordBoxStyle}" Margin="0,0,0,12" KeyDown="SetupPassword_KeyDown" />
+
+                                <TextBlock Text="Confirm Master Password" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6" />
+                                <PasswordBox x:Name="TxtConfirmPassword" Style="{StaticResource ModernPasswordBoxStyle}" Margin="0,0,0,14" KeyDown="SetupPassword_KeyDown" />
+
+                                <TextBlock x:Name="TxtSetupError" Text="" FontSize="11.5" Foreground="{StaticResource DangerBrush}" TextAlignment="Center" Margin="0,0,0,10" Visibility="Collapsed" />
+
+                                <Button Style="{StaticResource PrimaryActionButtonStyle}" Content="Set Password &amp; Enter" Height="42" Click="SetPasswordButton_Click" />
+                            </StackPanel>
+
+                            <!-- AUTH STATE 2A: PASSWORD LOGIN -->
+                            <StackPanel x:Name="LoginPasswordPanel" Visibility="Visible">
+                                <TextBlock Text="SysMask is Locked" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,4" />
+                                <TextBlock Text="Enter master password to access your files." FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,0,0,18" />
+
+                                <TextBlock Text="Master Password" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6" />
+                                <PasswordBox x:Name="TxtLoginPassword" Style="{StaticResource ModernPasswordBoxStyle}" Margin="0,0,0,14" KeyDown="LoginPassword_KeyDown" />
+
+                                <TextBlock x:Name="TxtLoginError" Text="" FontSize="11.5" Foreground="{StaticResource DangerBrush}" TextAlignment="Center" Margin="0,0,0,10" Visibility="Collapsed" />
+
+                                <Button Style="{StaticResource PrimaryActionButtonStyle}" Content="Unlock Application" Height="42" Click="LoginButton_Click" Margin="0,0,0,8" />
+                                
+                                <Button x:Name="BtnSwitchToPattern" Content="Use 3x3 Pattern Lock Instead" Style="{StaticResource BrowseButtonStyle}" HorizontalAlignment="Center" BorderThickness="0" Background="Transparent" Foreground="{StaticResource AccentIndigoBrush}" Click="SwitchToPattern_Click" Visibility="Collapsed" />
+                            </StackPanel>
+
+                            <!-- AUTH STATE 2B: 3x3 PATTERN LOGIN -->
+                            <StackPanel x:Name="LoginPatternPanel" Visibility="Collapsed">
+                                <TextBlock Text="Draw Pattern to Unlock" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,4" />
+                                <TextBlock Text="Connect the dots in sequence to unlock." FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,0,0,12" />
+
+                                <!-- 3x3 Canvas -->
+                                <Border Width="210" Height="210" Background="#111117" BorderBrush="{StaticResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" HorizontalAlignment="Center" Margin="0,0,0,10">
+                                    <Canvas x:Name="LoginPatternCanvas" Width="210" Height="210" Background="Transparent" 
+                                            MouseDown="PatternCanvas_MouseDown" 
+                                            MouseMove="PatternCanvas_MouseMove" 
+                                            MouseUp="PatternCanvas_MouseUp" 
+                                            MouseLeave="PatternCanvas_MouseLeave" />
+                                </Border>
+
+                                <TextBlock x:Name="TxtPatternLoginError" Text="" FontSize="11.5" Foreground="{StaticResource DangerBrush}" TextAlignment="Center" Margin="0,0,0,8" Visibility="Collapsed" />
+
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <Button Content="Reset Line" Style="{StaticResource BrowseButtonStyle}" Padding="12,5" Margin="0,0,8,0" Click="ResetLoginPattern_Click" />
+                                    <Button Content="Use Password Instead" Style="{StaticResource BrowseButtonStyle}" Padding="12,5" Click="SwitchToPassword_Click" />
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+
+        </Grid>
+    </Border>
+</Window>
